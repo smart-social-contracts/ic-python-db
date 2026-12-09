@@ -33,8 +33,8 @@ jobs:
       run: |
         cd tests && ./run_test.sh
 
-    # These two are written for pytest (fixtures, pytest.raises), not for
+    # These are written for pytest (fixtures, pytest.raises), not for
     # tests/src/tester.py, so run_test.sh and the canister cannot run them.
     - name: Run the pytest-only tests
-      run: python -m pytest tests/src/tests/test_context.py tests/src/tests/test_hooks.py --no-cov
+      run: python -m pytest tests/src/tests/test_context.py tests/src/tests/test_hooks.py tests/test_check_release_tag.py --no-cov
 

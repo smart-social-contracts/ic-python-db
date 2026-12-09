@@ -16,7 +16,7 @@ on:
   workflow_call:
     inputs:
       ref:
-        description: the candidate's tag; empty is the commit the caller runs on
+        description: the candidate's commit (a release passes the one its tag job checked); empty is the commit the caller runs on
         type: string
         default: ''
       realms_gos_ref:

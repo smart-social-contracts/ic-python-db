@@ -33,11 +33,19 @@ env:
   # The tag pushed, or the one named on a run by hand.
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
+# Only the release job writes.
+permissions:
+  contents: read
+
 jobs:
   # First, before anything is tested or built: the tag must be the version on main.
   tag:
     name: The tag is the version on main
     runs-on: ubuntu-latest
+    outputs:
+      # The commit checked here. The later jobs test and build it, not whatever
+      # the tag names by then: a tag can be moved.
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
     - uses: actions/checkout@v4
       with:
@@ -47,25 +55,28 @@ jobs:
     - name: Every version file says the tag, at a commit on main
       run: python3 scripts/check_release_tag.py "$RELEASE_TAG"
 
+    - name: The commit checked
+      id: commit
+      run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
   # The candidate must pass realms-gos's tests/ggg next: see the comment in
   # realms-gos-tests.yml for why this gate exists and must stay blocking.
   realms-gos-tests:
     needs: tag
     uses: ./.github/workflows/realms-gos-tests.yml
     with:
-      # RELEASE_TAG spelled out: env is not available to a reusable workflow's inputs.
-      ref: refs/tags/${{ inputs.tag || github.ref_name }}
+      ref: ${{ needs.tag.outputs.sha }}
       realms_gos_ref: ${{ inputs.realms_gos_ref }}
 
   release:
-    needs: realms-gos-tests
+    needs: [tag, realms-gos-tests]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
     - uses: actions/checkout@v4
       with:
-        ref: refs/tags/${{ env.RELEASE_TAG }}
+        ref: ${{ needs.tag.outputs.sha }}
 
     - name: Set up Python
       uses: actions/setup-python@v5

@@ -1,35 +1,60 @@
 name: Create new release
 
-# Bumps the version, builds the wheel and sdist, and attaches them with a
-# checksum file to a *draft* release. Nothing reaches PyPI from here: the
+# A release starts from a tag on main, and this workflow never pushes to a
+# branch. The version is set by an ordinary PR that passes the required checks:
+#   bumpversion patch    (or minor, major: it commits the version files, no tag)
+# Once it is merged, tag the merge commit and push the tag:
+#   git tag v0.16.1 <merge commit> && git push origin v0.16.1
+# The tag runs this workflow, which builds the wheel and sdist and attaches them
+# with a checksum file to a *draft* release. Nothing reaches PyPI from here: the
 # draft is signed with the release key (sign-release.sh in
 # smart-social-contracts/.github), and release-verify.yml then checks the
 # signature and uploads exactly the signed files.
 
 on:
+  push:
+    tags:
+      - 'v*'
+  # The release of a tag already pushed, tested against a realms-gos other than
+  # main: when the candidate needs a realms-gos change that main does not have.
   workflow_dispatch:
     inputs:
-      release_type:
-        description: 'Type of release (patch, minor, major)'
+      tag:
+        description: 'The tag to release, already pushed and on main (e.g. v0.16.1)'
         required: true
-        default: 'patch'
-        type: choice
-        options:
-          - patch
-          - minor
-          - major
+        type: string
       realms_gos_ref:
         description: 'realms-gos branch, tag or commit the candidate must pass tests/ggg on'
         required: true
         default: 'main'
         type: string
 
+env:
+  # The tag pushed, or the one named on a run by hand.
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
 jobs:
-  # The candidate must pass realms-gos's tests/ggg first: see the comment in
+  # First, before anything is tested or built: the tag must be the version on main.
+  tag:
+    name: The tag is the version on main
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: refs/tags/${{ env.RELEASE_TAG }}
+        fetch-depth: 0
+
+    - name: Every version file says the tag, at a commit on main
+      run: python3 scripts/check_release_tag.py "$RELEASE_TAG"
+
+  # The candidate must pass realms-gos's tests/ggg next: see the comment in
   # realms-gos-tests.yml for why this gate exists and must stay blocking.
   realms-gos-tests:
+    needs: tag
     uses: ./.github/workflows/realms-gos-tests.yml
     with:
+      # RELEASE_TAG spelled out: env is not available to a reusable workflow's inputs.
+      ref: refs/tags/${{ inputs.tag || github.ref_name }}
       realms_gos_ref: ${{ inputs.realms_gos_ref }}
 
   release:
@@ -40,7 +65,7 @@ jobs:
     steps:
     - uses: actions/checkout@v4
       with:
-        fetch-depth: 0
+        ref: refs/tags/${{ env.RELEASE_TAG }}
 
     - name: Set up Python
       uses: actions/setup-python@v5
@@ -50,21 +75,7 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install build twine bumpversion
-
-    - name: Bump version
-      id: bump_version
-      run: |
-        git config --local user.email "action@github.com"
-        git config --local user.name "GitHub Action"
-        bumpversion ${{ inputs.release_type }}
-        NEW_VERSION=$(grep -Po '(?<=version="|version=\")[^"]*' setup.py)
-        BUMP_VERSION=$(grep -Po '(?<=current_version = )[^\s]*' .bumpversion.cfg)
-        if [ "$NEW_VERSION" != "$BUMP_VERSION" ]; then
-          echo "ERROR: Version mismatch between setup.py ($NEW_VERSION) and .bumpversion.cfg ($BUMP_VERSION)"
-          exit 1
-        fi
-        echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_OUTPUT
+        pip install build twine
 
     - name: Build package
       run: |
@@ -78,16 +89,11 @@ jobs:
         sha256sum * >> ../checksums.txt
         cat ../checksums.txt
 
-    - name: Push the version bump
-      run: |
-        git push origin
-        git push origin --tags
-
     - name: Create draft release
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v${{ steps.bump_version.outputs.NEW_VERSION }}
-        name: Release v${{ steps.bump_version.outputs.NEW_VERSION }}
+        tag_name: ${{ env.RELEASE_TAG }}
+        name: Release ${{ env.RELEASE_TAG }}
         generate_release_notes: true
         body: |
           Tested against realms-gos `${{ needs.realms-gos-tests.outputs.realms_gos_sha }}` (tests/ggg, plain and strict).

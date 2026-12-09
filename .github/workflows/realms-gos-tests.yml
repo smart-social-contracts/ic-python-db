@@ -15,6 +15,10 @@ name: realms-gos tests against this library
 on:
   workflow_call:
     inputs:
+      ref:
+        description: the candidate's tag; empty is the commit the caller runs on
+        type: string
+        default: ''
       realms_gos_ref:
         description: realms-gos branch, tag or commit to test against
         type: string
@@ -39,6 +43,7 @@ jobs:
     - name: Check out this library (the candidate)
       uses: actions/checkout@v4
       with:
+        ref: ${{ inputs.ref }}
         path: ic-python-db
 
     - name: Check out realms-gos
@@ -51,9 +56,7 @@ jobs:
         submodules: recursive
 
     # Name both commits: a red here is attributable to one of them, and the
-    # release records the consumer revision it was proved against. The
-    # candidate's version string is the last release's until the release job
-    # bumps it, so the commit is what identifies it.
+    # release records the consumer revision it was proved against.
     - name: Record the two revisions
       id: revisions
       run: |

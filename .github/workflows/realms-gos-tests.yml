@@ -76,8 +76,12 @@ jobs:
     # realms-gos's requirements are installed without their ic-python-db line:
     # the candidate replaces it anyway, and a pin-bump branch pins the version
     # being released, which is not on PyPI until this release is published.
+    # The candidate goes in first for the same reason: a pin-bump branch's CLI
+    # (cli/pyproject.toml) pins it too, and pip resolves that pin from what is
+    # installed instead of from PyPI.
     - name: Install realms-gos as its CI does, then this library in place of its pin
       run: |
+        pip install ./ic-python-db
         pip install -e realms-gos/cli/
         grep -viE '^ic-python-db([^a-z0-9_.-]|$)' realms-gos/requirements.txt > consumer-requirements.txt
         pip install -r consumer-requirements.txt

@@ -31,7 +31,7 @@ GREEN, RED, YELLOW, RESET = "\033[92m", "\033[91m", "\033[93m", "\033[0m"
 
 def call(method, arg):
     """(int result, error) of one run_test call; error is '' on success."""
-    cmd = f'dfx canister call test run_test \'("scaling", "{method}", "{arg}")\''
+    cmd = f'icp canister call test run_test \'("scaling", "{method}", "{arg}")\''
     try:
         proc = subprocess.run(
             cmd, shell=True, text=True, capture_output=True, timeout=TIMEOUT

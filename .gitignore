@@ -28,7 +28,7 @@ htmlcov/
 dmypy.json
 
 # Internet Computer / Basilisk
-.dfx/
+.icp/cache/
 .basilisk/
 
 # IDEs and editors

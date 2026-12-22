@@ -7,6 +7,13 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+env:
+  # icp-cli: an npm version (npm view @icp-sdk/icp-cli versions), as in realms-gos CI.
+  ICP_CLI_VERSION: "1.11.0"
+  # `icp network start` fetches its network launcher through api.github.com; unauthenticated
+  # that is 60 requests an hour per runner address.
+  ICP_CLI_GITHUB_TOKEN: ${{ github.token }}
+
 jobs:
   stress-test:
     runs-on: ubuntu-latest
@@ -15,13 +22,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
       
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v2
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-        
+          python-version: "3.13"
+
+      - name: Install icp-cli
+        run: npm install -g "@icp-sdk/icp-cli@${ICP_CLI_VERSION}"
       - name: Run IC stress tests
         run: |
           cd tests && ./run_test_ic_stress.sh

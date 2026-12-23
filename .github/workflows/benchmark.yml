@@ -14,6 +14,10 @@ env:
   # that is 60 requests an hour per runner address.
   ICP_CLI_GITHUB_TOKEN: ${{ github.token }}
 
+# The token above is the job's GITHUB_TOKEN: it reads, nothing more.
+permissions:
+  contents: read
+
 jobs:
   benchmark:
     runs-on: ubuntu-latest
@@ -31,6 +35,9 @@ jobs:
         run: npm install -g "@icp-sdk/icp-cli@${ICP_CLI_VERSION}"
 
       - name: Run IC benchmarks
+        # bash, not the default shell: GitHub then runs it with -o pipefail, so a failing benchmark fails
+        # the step instead of passing with tee's exit code.
+        shell: bash
         run: |
           cd tests && ./run_test_ic_benchmark.sh 2>&1 | tee benchmark-output.txt
 

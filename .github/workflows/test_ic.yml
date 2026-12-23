@@ -13,6 +13,10 @@ env:
   # that is 60 requests an hour per runner address.
   ICP_CLI_GITHUB_TOKEN: ${{ github.token }}
 
+# The token above is the job's GITHUB_TOKEN: it reads, nothing more.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest

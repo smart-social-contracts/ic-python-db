@@ -65,7 +65,7 @@ def run_command(command, timeout=None):
 def run_benchmark(operation, db_size):
     """Run a single benchmark operation and extract instruction count."""
     cmd = (
-        f'dfx canister call test run_test \'("benchmark", "{operation}", "{db_size}")\''
+        f'icp canister call test run_test \'("benchmark", "{operation}", "{db_size}")\''
     )
     stdout, stderr = run_command(cmd, timeout=TIMEOUT_MAX)
 
@@ -73,7 +73,7 @@ def run_benchmark(operation, db_size):
         return None
 
     # Try to extract instruction count from Candid return value: (12345 : int)
-    # dfx may format with underscores as thousands separators: (4_794_528 : int)
+    # Candid may print underscores as thousands separators: (4_794_528 : int)
     if stdout:
         candid_match = re.search(r"\(([\d_]+)\s*:\s*int\)", stdout)
         if candid_match:
@@ -81,7 +81,7 @@ def run_benchmark(operation, db_size):
             if val > 0:
                 return val
 
-    # Fallback: extract BENCH_RESULT from stderr (ic.print goes to stderr via dfx)
+    # Fallback: extract BENCH_RESULT from the output (ic.print lines)
     all_output = (stdout or "") + "\n" + (stderr or "")
     match = re.search(r"BENCH_RESULT:\w+:\d+:(\d+)", all_output)
     if match:

@@ -53,8 +53,8 @@ db_audit = StableBTreeMap[str, str](
 Database.init(audit_enabled=True, db_storage=db_storage, db_audit=db_audit)
 
 # Set each time this module runs: at install, and again at every upgrade that
-# really happens. entrypoint.sh compares it across an upgrade, because dfx
-# skips installing a wasm it already has and still says "Upgraded code".
+# really happens. entrypoint.sh compares it across an upgrade, to prove the
+# upgrade ran (a deploy skips a wasm the canister already has).
 BOOT_TIME = ic.time()
 
 

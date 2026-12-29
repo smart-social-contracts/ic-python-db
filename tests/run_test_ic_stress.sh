@@ -2,18 +2,10 @@
 set -e
 set -x
 
-IMAGE_ADDRESS="ghcr.io/smart-social-contracts/icp-dev-env:latest"
+cd "$(dirname "$0")"
 
 echo "Running IC stress tests..."
-docker run --rm \
-    -v "${PWD}/src:/app/src" \
-    -v "${PWD}/../ic_python_db:/app/src/ic_python_db" \
-    -v "${PWD}/dfx.json:/app/dfx.json" \
-    -v "${PWD}/../requirements.txt:/app/requirements.txt" \
-    -v "${PWD}/entrypoint_stress.sh:/app/entrypoint_stress.sh" \
-    -v "${PWD}/entrypoint_stress.py:/app/entrypoint_stress.py" \
-    --entrypoint "/app/entrypoint_stress.sh" \
-    $IMAGE_ADDRESS stress || {
+./run_in_canister.sh entrypoint_stress.sh stress || {
     echo "❌ IC stress tests failed"
     exit 1
 }

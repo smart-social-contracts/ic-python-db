@@ -1,0 +1,9 @@
+# The canister the IC suites run in (run_in_canister.sh), on a local icp-cli network.
+canisters:
+  - name: test
+    build:
+      steps:
+        - type: script
+          commands:
+            - CANISTER_CANDID_PATH=./test.did python -m basilisk test src/main.py
+            - cp .basilisk/test/test.wasm "$ICP_WASM_OUTPUT_PATH"

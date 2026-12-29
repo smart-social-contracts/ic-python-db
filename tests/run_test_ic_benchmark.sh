@@ -2,18 +2,10 @@
 set -e
 set -x
 
-IMAGE_ADDRESS="ghcr.io/smart-social-contracts/icp-dev-env:latest"
+cd "$(dirname "$0")"
 
 echo "Running benchmarks..."
-docker run --rm \
-    -v "${PWD}/src:/app/src" \
-    -v "${PWD}/../ic_python_db:/app/src/ic_python_db" \
-    -v "${PWD}/dfx.json:/app/dfx.json" \
-    -v "${PWD}/../requirements.txt:/app/requirements.txt" \
-    -v "${PWD}/entrypoint_benchmark.sh:/app/entrypoint_benchmark.sh" \
-    -v "${PWD}/entrypoint_benchmark.py:/app/entrypoint_benchmark.py" \
-    --entrypoint "/app/entrypoint_benchmark.sh" \
-    $IMAGE_ADDRESS || {
+./run_in_canister.sh entrypoint_benchmark.sh || {
     echo "❌ Benchmarks failed"
     exit 1
 }

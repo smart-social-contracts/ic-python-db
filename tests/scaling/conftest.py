@@ -2,7 +2,7 @@ import os
 import sys
 
 # The harness lives here; the shared cases live in the canister's source tree.
-# Appended, not prepended: tests/src/ic_python_db is an empty Docker mount point.
+# Appended, not prepended, so the installed ic_python_db is imported, not a stray copy under tests/src.
 sys.path.insert(0, os.path.dirname(__file__))
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "src"))
 

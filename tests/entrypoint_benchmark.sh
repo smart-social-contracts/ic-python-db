@@ -22,17 +22,17 @@ if [ ! -f "$TEMPLATE_PATH" ]; then
     echo "Template downloaded: $(du -sh "$TEMPLATE_PATH" | cut -f1)"
 fi
 
-echo "Starting dfx..."
-dfx start --clean --background
+echo "Starting the local network..."
+icp network start -d
 
 echo "Deploying test canister..."
-dfx deploy
+icp deploy --yes
 
 echo "Topping up canister cycles..."
-dfx ledger fabricate-cycles --canister test --t 100
+icp canister top-up test --amount 100t
 
 echo "Running benchmarks..."
 python -u entrypoint_benchmark.py
 
-echo "Stopping dfx..."
-dfx stop
+echo "Stopping the local network..."
+icp network stop

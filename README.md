@@ -481,7 +481,8 @@ source venv/bin/activate
 # Install development dependencies
 pip install -r requirements-dev.txt
 
-# Running tests
+# Running tests (run_test_ic.sh runs them in a canister: it needs icp-cli,
+# npm install -g @icp-sdk/icp-cli)
 ./run_linters.sh && (cd tests && ./run_test.sh && ./run_test_ic.sh)
 ```
 

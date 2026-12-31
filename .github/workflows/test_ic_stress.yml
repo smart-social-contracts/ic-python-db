@@ -9,6 +9,8 @@ on:
 
 jobs:
   stress-test:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
 
     steps:
